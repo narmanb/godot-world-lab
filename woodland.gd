@@ -101,7 +101,6 @@ func setup_sky() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#d3dfda")
 	env.ambient_light_energy = 0.78
-	env.reflected_light_source = Environment.REFLECTED_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_light_color = Color("#b5c8b6")
