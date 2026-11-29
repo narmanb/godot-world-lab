@@ -78,20 +78,28 @@ func make_mat(color: Color, rough: float = 0.88, emissive: bool = false) -> Stan
 func setup_materials() -> void:
 	for data in [
 		["bark","#64442d"],["bark_light","#886044"],["root","#735137"],
-		["leaf1","#51723b"],["leaf2","#6e8646"],["leaf3","#859c55"],["leaf4","#3e6039"],
-		["wood","#996b42"],["beam","#5c3a27"],["roof","#8c6241"],["roof2","#a77b4b"],
+		["leaf1","#365d35"],["leaf2","#52733b"],["leaf3","#6b8949"],["leaf4","#294c37"],
+		["wood","#996b42"],["beam","#5c3a27"],["roof","#644931"],["roof2","#87633c"],
 		["plaster","#e1c694"],["door","#754a33"],["stone","#85877a"],["stone2","#a1a18d"],
 		["window","#f6d28a"],["flower","#e8d693"],["flower2","#c3a8d8"],["mushroom","#bc7657"],
 		["tunic","#447e4b"],["skin","#d5aa7c"],["boots","#51412e"]
 	]:
 		mats[data[0]] = make_mat(Color(data[1]),0.87,data[0]=="window")
+	for key in ["leaf1","leaf2","leaf3","leaf4","bark","bark_light","roof","roof2"]:
+		var textured := ShaderMaterial.new()
+		textured.shader = preload("res://surface_detail.gdshader")
+		var original := mats[key] as StandardMaterial3D
+		textured.set_shader_parameter("base_color",original.albedo_color)
+		textured.set_shader_parameter("bark_style",key.begins_with("bark"))
+		textured.set_shader_parameter("roof_style",key.begins_with("roof"))
+		mats[key]=textured
 
 func setup_sky() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color("#76a4c7")
-	sm.sky_horizon_color = Color("#dce6cb")
+	sm.sky_top_color = Color("#5595c2")
+	sm.sky_horizon_color = Color("#c0d6cf")
 	sm.ground_horizon_color = Color("#c9d5b7")
 	sm.ground_bottom_color = Color("#75886e")
 	sm.sun_angle_max = 12.0
@@ -100,18 +108,18 @@ func setup_sky() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#d3dfda")
-	env.ambient_light_energy = 0.78
+	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
-	env.fog_light_color = Color("#b5c8b6")
-	env.fog_density = 0.0038
+	env.fog_light_color = Color("#9db5a9")
+	env.fog_density = 0.008
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52,-33,0)
-	sun.light_color = Color("#ffe4bd")
-	sun.light_energy = 1.15
+	sun.light_color = Color("#ffefcf")
+	sun.light_energy = 0.72
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 62.0
 	sun.shadow_bias = 0.07
@@ -242,7 +250,19 @@ func build_cottage(p: Vector2, angle: float, size: float) -> void:
 			box(house,Vector3(0.82,0.89,0.10),Vector3(side*1.48,1.92,z*1.026),"window")
 			box(house,Vector3(0.085,0.9,0.13),Vector3(side*1.48,1.92,z*1.039),"beam")
 			box(house,Vector3(0.84,0.085,0.13),Vector3(side*1.48,1.92,z*1.039),"beam")
+	for side in [-1.0,1.0]:
+		for z in [-1.15,1.15]:
+			box(house,Vector3(0.12,1.06,1.15),Vector3(side*(w/2+0.025),1.92,z),"beam")
+			box(house,Vector3(0.13,0.84,0.90),Vector3(side*(w/2+0.075),1.92,z),"window")
+			box(house,Vector3(0.15,0.08,0.93),Vector3(side*(w/2+0.15),1.92,z),"beam")
+			box(house,Vector3(0.15,0.85,0.08),Vector3(side*(w/2+0.15),1.92,z),"beam")
+		var brace := box(house,Vector3(0.15,1.15,0.15),Vector3(side*w/2,0.95,0),"beam")
+		brace.rotation.x=0.48*side
 	var front := d/2
+	for side in [-1.0,1.0]:
+		box(house,Vector3(0.65,0.33,0.35),Vector3(side*1.48,1.33,front+0.22),"wood")
+		for k in range(5):
+			blob(house,Vector3(side*1.48+(k-2)*0.11,1.58,front+0.27),Vector3(0.09,0.09,0.09),"flower" if k%2==0 else "flower2")
 	box(house,Vector3(1.25,2.20,0.18),Vector3(0,1.28,front+0.02),"beam")
 	box(house,Vector3(1.02,1.99,0.20),Vector3(0,1.23,front+0.09),"door")
 	for i in range(1,5):
@@ -279,10 +299,10 @@ func build_tree(x: float,z: float,s: float) -> void:
 	world_root.add_child(t)
 	t.position = Vector3(x,ground(x,z)-0.08,z)
 	t.scale = Vector3.ONE * s
-	var bend := Vector3(sample_range(-0.4,0.4),3.4,sample_range(-0.3,0.3))
+	var bend := Vector3(sample_range(-0.55,0.55),sample_range(3.6,4.8),sample_range(-0.45,0.45))
 	var trunk := limb(t,Vector3.ZERO,bend,0.44,0.27,"bark")
 	solid(trunk)
-	limb(t,bend,bend+Vector3(0.24,2.9,0.12),0.27,0.07,"bark_light")
+	limb(t,bend,bend+Vector3(0.24,3.4,0.12),0.27,0.07,"bark_light")
 	for j in range(5):
 		var a := j*TAU/5.0+sample_range(-0.26,0.26)
 		var dir := Vector3(cos(a),0,sin(a))
@@ -292,8 +312,10 @@ func build_tree(x: float,z: float,s: float) -> void:
 		var dir := Vector3(cos(a),0,sin(a))
 		var end := bend+dir*sample_range(1.4,2.2)+Vector3(0,sample_range(0.8,1.6),0)
 		limb(t,bend+Vector3(0,-0.45,0),end,0.17,0.045,"bark_light")
-		blob(t,end+Vector3(0,0.6,0),Vector3(sample_range(1.7,2.5),sample_range(1.3,1.8),sample_range(1.7,2.5)),["leaf1","leaf2","leaf3","leaf4"][j])
-	blob(t,bend+Vector3(0.15,2.65,0),Vector3(2.35,1.85,2.25),"leaf2")
+		blob(t,end+Vector3(0,0.6,0),Vector3(sample_range(1.35,2.0),sample_range(0.8,1.4),sample_range(1.4,2.15)),["leaf1","leaf2","leaf3","leaf4"][j])
+		blob(t,end+dir*0.6+Vector3(0,1.4,0),Vector3(1.1,0.9,1.25),["leaf2","leaf3","leaf1","leaf2"][j])
+	blob(t,bend+Vector3(0.15,2.85,0),Vector3(1.85,1.35,1.9),"leaf2")
+	blob(t,bend+Vector3(-0.8,3.45,0.25),Vector3(1.25,1.05,1.35),"leaf3")
 	stats["trees"] += 1
 
 func build_forest() -> void:
@@ -303,7 +325,7 @@ func build_forest() -> void:
 		var z := sample_range(-35,35)
 		if absf(x-path_x(z))<4.0 or absf(z-stream_z(x))<3.5 or not clear_of_houses(x,z,1.5):
 			continue
-		if absf(x)<15 and z>14 and z<26 and rng.randf()<0.78:
+		if absf(x)<10 and z>10 and z<26:
 			continue
 		var p := Vector2(x,z)
 		var ok := true
@@ -507,9 +529,9 @@ func capture_or_smoke() -> void:
 		output=ProjectSettings.globalize_path("res://visuals")
 	DirAccess.make_dir_recursive_absolute(output)
 	var views := [
-		["01-overview",Vector3(2.0,8.0,23.0),Vector3(0,2.1,-7.0)],
+		["01-overview",Vector3(0.5,5.0,19.0),Vector3(-1,2.0,-7.0)],
 		["02-village",Vector3(1.5,3.0,0.5),Vector3(-7.2,2.3,-6.0)],
-		["03-stream",Vector3(-5.0,3.5,12.5),Vector3(3.0,0.5,6.8)]
+		["03-stream",Vector3(-4.0,2.9,10.7),Vector3(2.5,0.7,6.8)]
 	]
 	for shot in views:
 		camera.position=shot[1]

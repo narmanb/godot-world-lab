@@ -17,8 +17,8 @@ void fragment() {
     float road=1.0-smoothstep(1.6,2.6,abs(p.x-path_x)+0.22*(noise2(p*2.0)-0.5));
     float bank=1.0-smoothstep(1.65,2.7,abs(p.y-7.0-1.4*sin(p.x*0.15)));
     float n=noise2(p*0.43)*0.58+noise2(p*2.4)*0.29+noise2(p*12.0)*0.13;
-    vec3 grass=mix(vec3(0.16,0.27,0.12),vec3(0.39,0.47,0.23),n);
-    vec3 dirt=mix(vec3(0.34,0.23,0.13),vec3(0.62,0.48,0.30),n);
+    vec3 grass=mix(vec3(0.085,0.17,0.065),vec3(0.25,0.34,0.15),n);
+    vec3 dirt=mix(vec3(0.25,0.16,0.085),vec3(0.47,0.33,0.19),n);
     ALBEDO=mix(mix(grass,dirt,road),mix(dirt,vec3(0.38,0.39,0.28),0.5),bank*0.65);
     ROUGHNESS=0.94;
 }
