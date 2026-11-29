@@ -1,0 +1,6 @@
+.godot/
+dist/
+visuals/
+*.apk
+*.exe
+*.pck
